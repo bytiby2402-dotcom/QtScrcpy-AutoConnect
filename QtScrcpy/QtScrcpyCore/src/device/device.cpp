@@ -307,8 +307,13 @@ void Device::initSignals()
                 });
 
                 // 显示界面时才自动息屏（m_params.display）
-                if (m_params.videoSource == VIDEO_SOURCE_DISPLAY && m_params.closeScreen && m_params.display && m_controller) {
-                    m_controller->setDisplayPower(false);
+                // Android 14 / Race condition fix: Trì hoãn 1.5s để MediaCodec encoder hoàn tất frame đầu, tránh bị kích sáng lại
+                if (m_params.videoSource == VIDEO_SOURCE_DISPLAY && m_params.closeScreen && m_params.display) {
+                    QTimer::singleShot(1500, this, [this]() {
+                        if (m_controller) {
+                            m_controller->setDisplayPower(false);
+                        }
+                    });
                 }
                 // Starting an Android app is only meaningful for display capture.
                 // Some bundled server builds do not accept control message type 16
@@ -337,6 +342,13 @@ void Device::initSignals()
             }
             // Match scrcpy: Recorder keeps the initial session dimensions for
             // its single H.264 stream and does not restart on later sessions.
+            if (m_params.videoSource == VIDEO_SOURCE_DISPLAY && m_params.closeScreen && m_params.display) {
+                QTimer::singleShot(500, this, [this]() {
+                    if (m_controller) {
+                        m_controller->setDisplayPower(false);
+                    }
+                });
+            }
         });
         connect(m_stream, &Demuxer::onStreamStop, this, [this]() {
             disconnectDevice();
