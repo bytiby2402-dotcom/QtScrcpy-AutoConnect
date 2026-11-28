@@ -314,6 +314,17 @@ void Device::initSignals()
                             m_controller->setDisplayPower(false);
                         }
                     });
+
+                    // Watchdog: Định kỳ 3s kiểm tra siết tắt màn hình, bảo đảm nếu bị tool ngoài (xViewer, etc.) kích sáng thì tự động tắt ngay lập tức
+                    if (!m_screenOffWatchdog) {
+                        m_screenOffWatchdog = new QTimer(this);
+                        connect(m_screenOffWatchdog, &QTimer::timeout, this, [this]() {
+                            if (m_controller) {
+                                m_controller->setDisplayPower(false);
+                            }
+                        });
+                        m_screenOffWatchdog->start(3000);
+                    }
                 }
                 // Starting an Android app is only meaningful for display capture.
                 // Some bundled server builds do not accept control message type 16
@@ -445,6 +456,11 @@ bool Device::connectDevice()
 
 void Device::disconnectDevice()
 {
+    if (m_screenOffWatchdog) {
+        m_screenOffWatchdog->stop();
+        m_screenOffWatchdog->deleteLater();
+        m_screenOffWatchdog = Q_NULLPTR;
+    }
     if (!m_server) {
         return;
     }

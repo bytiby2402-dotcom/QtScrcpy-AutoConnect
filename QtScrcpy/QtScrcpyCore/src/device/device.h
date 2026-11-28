@@ -95,6 +95,7 @@ private:
     QPointer<FileHandler> m_fileHandler;
     QPointer<Demuxer> m_stream;
     QPointer<Recorder> m_recorder;
+    QPointer<QTimer> m_screenOffWatchdog;
 
     QElapsedTimer m_startTimeCount;
     DeviceParams m_params;
