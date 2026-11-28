@@ -1,10 +1,11 @@
-﻿#ifndef DEVICE_H
+#ifndef DEVICE_H
 #define DEVICE_H
 
 #include <set>
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QTime>
+#include <QTimer>
 
 #include "../../include/QtScrcpyCore.h"
 
